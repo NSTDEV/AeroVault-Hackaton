@@ -1,0 +1,26 @@
+name: Cardano tests
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install tools and run tests
+        run: |
+          eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install just
+          npm install -g @aiken-lang/aikup @bloxbean/yaci-devkit@0.12
+          aikup install v1.1.24
+          export PATH="$HOME/.aiken/bin:$PATH"
+          just build
+          just test
