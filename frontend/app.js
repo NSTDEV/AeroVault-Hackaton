@@ -11,9 +11,9 @@ const words = {
     disconnected:"Billetera desconectada.", reconnect:"Desbloqueá Lace y autorizá el acceso para continuar.", openShare:"Abrir o recuperar una maceta",
     shareCode:"Código de maceta", add:"Agregar", placeholder:"Mi primer teclado", codePlaceholder:"Pegá el código",
     explorer:"Ver transacción", water:"Regar", harvest:"Cosechar", share:"Copiar código",
-    available:"Saldo disponible", readingBalance:"Consultando saldo…", walletBalanceUnavailable:"Saldo sin verificar",
-    contributionFits:"El saldo cubre el aporte. La comisión se calcula al preparar la transacción.",
-    contributionShort:"Saldo insuficiente para el aporte y la comisión.",
+    available:"Saldo de la billetera (Preprod)", readingBalance:"Consultando saldo de la billetera…", walletBalanceUnavailable:"Saldo de la billetera sin verificar",
+    contributionFits:"El saldo cubre el importe. Los fondos utilizables y la comisión se comprueban al preparar la transacción.",
+    contributionShort:"El aporte debe dejar saldo para la comisión.",
     amountPrecision:"Ingresá un importe en tADA con hasta 4 decimales.",
     plantStyle:"Estilo de planta", lagoon:"Laguna · Margarita", sunrise:"Amanecer · Girasol", twilight:"Atardecer · Lavanda", randomPlant:"Al azar", mysteryReveal:"La especie se revela al confirmarse la plantación.",
     about:"Datos del contrato", script:"Dirección del script", contribution:"Aporte en tADA",
@@ -61,9 +61,9 @@ const words = {
     disconnected:"Wallet disconnected.", reconnect:"Unlock Lace and approve access to continue.", openShare:"Open or restore a pot",
     shareCode:"Pot code", add:"Add", placeholder:"My first keyboard", codePlaceholder:"Paste the code",
     explorer:"View transaction", water:"Water", harvest:"Harvest", share:"Copy code",
-    available:"Available balance", readingBalance:"Checking balance…", walletBalanceUnavailable:"Balance unavailable",
-    contributionFits:"Your balance covers the deposit. The fee is calculated when preparing the transaction.",
-    contributionShort:"Insufficient funds for the deposit and fee.",
+    available:"Wallet balance (Preprod)", readingBalance:"Checking wallet balance…", walletBalanceUnavailable:"Wallet balance unavailable",
+    contributionFits:"Your balance covers the amount. Spendable funds and the fee are checked when preparing the transaction.",
+    contributionShort:"The deposit must leave room for the fee.",
     amountPrecision:"Enter an amount in tADA with up to 4 decimal places.",
     plantStyle:"Plant style", lagoon:"Lagoon · Daisy", sunrise:"Sunrise · Sunflower", twilight:"Twilight · Lavender", randomPlant:"Random", mysteryReveal:"The species is revealed once planting confirms.",
     about:"Contract information", script:"Script address", contribution:"Deposit in tADA",
@@ -380,8 +380,8 @@ async function refreshPot(record, connection = wallet, address) {
 async function refreshBalance(connection) {
   const revision = balanceRevision;
   try {
-    const utxos = await connection.getUtxos();
-    const result = await request("/api/wallet-balance", { utxos: utxos ?? [] }, AbortSignal.timeout(15000));
+    const value = await connection.getBalance();
+    const result = await request("/api/wallet-balance", { value }, AbortSignal.timeout(5000));
     if (connection === wallet && revision === balanceRevision) {
       walletBalance = result.balance;
       balanceMessage = "readingBalance";
