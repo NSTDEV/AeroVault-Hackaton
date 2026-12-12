@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
 import { BlockfrostProvider, toMeshUtxo } from "@meshsdk/core";
-import { addVKeyWitnessSetToTransaction } from "@meshsdk/core-cst";
+import { addVKeyWitnessSetToTransaction, deserializeValue } from "@meshsdk/core-cst";
 import { fetchSpendableWalletInputs } from "./wallet-inputs.js";
 import { harvestReceipt } from "./harvest-receipt.js";
 import { indexedPot } from "./pot-index.js";
@@ -16,7 +16,10 @@ const provider = /^preprod[a-z0-9]+$/i.test(projectId) ? new BlockfrostProvider(
 const port = Number(process.env.AV_PORT || 4173);
 const site = new URL("../../frontend/", import.meta.url);
 const files = new Map([
-  ["/", ["index.html", "text/html; charset=utf-8"]],
+  ["/", ["landing.html", "text/html; charset=utf-8"]],
+  ["/garden", ["index.html", "text/html; charset=utf-8"]],
+  ["/landing.css", ["landing.css", "text/css; charset=utf-8"]],
+  ["/landing.js", ["landing.js", "text/javascript; charset=utf-8"]],
   ["/style.css", ["style.css", "text/css; charset=utf-8"]],
   ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
   ["/sounds.js", ["sounds.js", "text/javascript; charset=utf-8"]],
@@ -90,8 +93,20 @@ async function route(req: IncomingMessage, res: ServerResponse) {
   if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) {
     return json(res, { error: "Open AeroVault locally." }, 403);
   }
-  if (!provider) return json(res, { error: "Set AV_BLOCKFROST_PROJECT_ID in .env.local." }, 503);
   const data = await body(req);
+
+  if (path === "/api/wallet-balance") {
+    try {
+      if (!isHex(data.value)) throw new Error();
+      const balance = Number(deserializeValue(data.value).coin());
+      if (!Number.isSafeInteger(balance) || balance < 0) throw new Error();
+      return json(res, { balance });
+    } catch {
+      return json(res, { error: "walletBalanceUnavailable" }, 400);
+    }
+  }
+
+  if (!provider) return json(res, { error: "Set AV_BLOCKFROST_PROJECT_ID in .env.local." }, 503);
 
   if (path === "/api/state") {
     const pot = potFor(readPot(data.pot));
@@ -112,13 +127,6 @@ async function route(req: IncomingMessage, res: ServerResponse) {
       policyId: pot.policyId,
       owner, confirmed, receipt,
     });
-  }
-
-  if (path === "/api/wallet-balance") {
-    if (!walletInputList(data.utxos)) return json(res, { error: "walletBalanceUnavailable" }, 400);
-    const inputs = await indexedWalletInputs(data.utxos);
-    const balance = inputs.reduce((total, input) => total + balanceOf(input), 0n);
-    return json(res, { balance: Number(balance) });
   }
 
   if (path === "/api/build") {

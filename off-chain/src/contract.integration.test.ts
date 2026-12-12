@@ -85,6 +85,36 @@ async function confirmed(
   throw new Error(`tx ${txHash} was not confirmed on the devnet in time`);
 }
 
+async function fundWallet(provider: YaciProvider, address: string, amounts: number[]) {
+  const endpoint = `${adminUrl.replace(/\/$/, "")}/local-cluster/api/addresses/topup`;
+  for (const adaAmount of amounts) {
+    const isFunded = async () => (await provider.fetchAddressUTxOs(address)).some((utxo) =>
+      utxo.output.amount.some(({ unit, quantity }) =>
+        unit === "lovelace" && quantity === String(adaAmount * 1_000_000),
+      ),
+    );
+
+    for (let attempt = 1; ; attempt++) {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ address, adaAmount }),
+        signal: AbortSignal.timeout(20_000),
+      });
+      const result = await response.text();
+      if (response.ok) break;
+      if (response.status !== 500 || attempt === 3) {
+        throw new Error(`Yaci faucet: ${adaAmount} ADA top-up failed (HTTP ${response.status}): ${result}`);
+      }
+      await wait(2_000 * attempt);
+      if (await isFunded()) break;
+    }
+
+    // Wait for this output before asking the faucet to spend again.
+    await poll(isFunded, Boolean);
+  }
+}
+
 (canRun ? describe : describe.skip)("GiftCard round-trip on a Yaci devnet", () => {
   it("mints + locks a gift card, then redeems it", async () => {
     const provider = new YaciProvider(indexerUrl, adminUrl);
@@ -105,12 +135,7 @@ async function confirmed(
     // Fund from the faucet: a small UTxO usable as collateral + a large one to
     // spend. NOTE: Yaci's topup amount is in ADA, not lovelace. Wait until both
     // UTxOs are indexed before building a transaction.
-    await provider.addressTopup(address, "10"); // 10 ADA (collateral)
-    await provider.addressTopup(address, "10000"); // 10,000 ADA (funds)
-    await poll(
-      () => provider.fetchAddressUTxOs(address),
-      (utxos) => utxos.length >= 2,
-    );
+    await fundWallet(provider, address, [10, 10000]);
 
     const network = await resolveNetwork(
       {
@@ -155,9 +180,7 @@ async function confirmed(
       });
       await wallet.init();
       const changeAddress = await wallet.getChangeAddress();
-      await provider.addressTopup(changeAddress, "10");
-      await provider.addressTopup(changeAddress, "50");
-      await poll(() => provider.fetchAddressUTxOs(changeAddress), (utxos) => utxos.length >= 2);
+      await fundWallet(provider, changeAddress, [10, 50]);
       const payer = async () => ({
         changeAddress, utxos: await provider.fetchAddressUTxOs(changeAddress),
       });
