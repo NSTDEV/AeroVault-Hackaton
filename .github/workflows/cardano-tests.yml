@@ -8,6 +8,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
+    env:
+      CARDANO_INIT_REQUIRE_DEVNET: "1"
     steps:
       - uses: actions/checkout@v5
 

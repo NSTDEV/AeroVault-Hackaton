@@ -142,3 +142,60 @@ async function confirmed(
     expect(redeem.txHash).toMatch(/^[0-9a-f]{64}$/);
   }, 180_000);
 });
+
+(canRun ? describe : describe.skip)("AeroGarden on Yaci", () => {
+  it("plants, funds and harvests a shared pot using two wallets", async () => {
+    const garden = await import("./purchase.js");
+    const provider = new YaciProvider(indexerUrl, adminUrl);
+    const newWallet = async () => {
+      const words = MeshWallet.brew() as string[];
+      const wallet = new MeshWallet({
+        networkId: 0, fetcher: provider, submitter: provider,
+        key: { type: "mnemonic", words },
+      });
+      await wallet.init();
+      const changeAddress = await wallet.getChangeAddress();
+      await provider.addressTopup(changeAddress, "10");
+      await provider.addressTopup(changeAddress, "50");
+      await poll(() => provider.fetchAddressUTxOs(changeAddress), (utxos) => utxos.length >= 2);
+      const payer = async () => ({
+        changeAddress, utxos: await provider.fetchAddressUTxOs(changeAddress),
+      });
+      return { wallet, words, changeAddress, payer };
+    };
+    const owner = await newWallet();
+    const guest = await newWallet();
+    const network = await resolveNetwork({
+      network: "preview", networkId: 0, mnemonic: owner.words,
+      provider: { kind: "yaci", url: indexerUrl, adminUrl },
+    }, provider);
+    const ownerFunds = await owner.payer();
+    const seed = ownerFunds.utxos.find((utxo) => garden.balanceOf(utxo) > 5_000_000n)!.input;
+    const pot = garden.potFor({
+      owner: garden.paymentAddress(owner.changeAddress).keyHash,
+      kind: "shared", goal: 10_000_000, seed,
+    });
+    async function submit(tx: Awaited<ReturnType<typeof garden.buildPlant>>, wallet: MeshWallet) {
+      const signed = await wallet.signTx(tx.tx, true, true);
+      await provider.submitTx(signed);
+      await confirmed(provider, tx.txHash);
+    }
+    const opened = await garden.buildPlant(provider, network, pot, ownerFunds, 5_000_000n);
+    await submit(opened, owner.wallet);
+    const planted = await poll(() => garden.currentPot(provider, pot),
+      (utxo) => Boolean(utxo && garden.balanceOf(utxo) === 5_000_000n));
+
+    const watered = await garden.buildTopUp(provider, network, pot, await guest.payer(), planted!, 5_000_000n);
+    await submit(watered, guest.wallet);
+    const grown = await poll(() => garden.currentPot(provider, pot),
+      (utxo) => Boolean(utxo && garden.balanceOf(utxo) === 10_000_000n));
+
+    const harvested = await garden.buildHarvest(provider, network, pot, await owner.payer(), grown!);
+    await submit(harvested, owner.wallet);
+    await poll(() => garden.currentPot(provider, pot), (utxo) => !utxo);
+    const outputs = await provider.fetchUTxOs(harvested.txHash);
+    expect(outputs.some((utxo) =>
+      utxo.output.address === owner.changeAddress && garden.balanceOf(utxo) === 10_000_000n,
+    )).toBe(true);
+  }, 180_000);
+});

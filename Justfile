@@ -49,3 +49,7 @@ clean:
     just -f devnet/Justfile clean
     rm -f blueprint/plutus.json
     @echo '{{BOLD + GREEN}}✓ Clean complete{{NORMAL}}'
+
+# Build the garden contract and start the local Preprod frontend.
+frontend: build-on-chain
+    just -f off-chain/Justfile frontend

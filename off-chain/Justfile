@@ -40,3 +40,6 @@ redeem txhash: _install
 
 clean:
     @rm -rf node_modules dist
+
+frontend: build
+    node --env-file-if-exists=../.env.local dist/aerovault-server.js
