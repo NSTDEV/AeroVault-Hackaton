@@ -17,12 +17,22 @@ jobs:
         with:
           node-version: "24"
 
+      - name: Install Aiken v1.1.24
+        run: |
+          aiken_bin=$(mktemp -d "$RUNNER_TEMP/aiken.XXXXXX")
+          aiken_archive="$aiken_bin/aiken.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --max-time 60 \
+            https://github.com/aiken-lang/aiken/releases/download/v1.1.24/aiken-x86_64-unknown-linux-musl.tar.gz \
+            --output "$aiken_archive"
+          printf '%s  %s\n' c378acccdaf9533f3375ea623c948d3dcb21f7e8c5ecbb741162c53653470b13 "$aiken_archive" | sha256sum --check
+          tar -xzf "$aiken_archive" -C "$aiken_bin" --strip-components=1 aiken-x86_64-unknown-linux-musl/aiken
+          "$aiken_bin/aiken" --version
+          echo "$aiken_bin" >> "$GITHUB_PATH"
+
       - name: Install tools and run tests
         run: |
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           brew install just
-          npm install -g @aiken-lang/aikup @bloxbean/yaci-devkit@0.12
-          aikup install v1.1.24
-          export PATH="$HOME/.aiken/bin:$PATH"
+          npm install -g @bloxbean/yaci-devkit@0.12
           just build
           just test

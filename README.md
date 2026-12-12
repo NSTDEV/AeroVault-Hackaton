@@ -6,7 +6,7 @@
 
 Built by **Nahuel Troncoso** as a solo entry for the Cardano DevX Hackathon.
 
-AeroVault turns savings goals into a small Frutiger Aero garden. Plant with test ADA on Cardano Preprod, water the pot with another deposit, and harvest when you want to close it. The plant grows with the confirmed on-chain balance.
+AeroVault turns savings goals into a small Frutiger Aero garden. Plant with test ADA on Cardano Preprod, water the pot with another deposit, and harvest to withdraw according to the pot's rules. The plant grows with the confirmed on-chain balance.
 
 | Pot | Deposits and withdrawals |
 | --- | --- |
@@ -17,7 +17,7 @@ AeroVault turns savings goals into a small Frutiger Aero garden. Plant with test
 ### Run the demo
 
 1. Sign in to [Blockfrost](https://blockfrost.io/), then choose **Add project**, select **Cardano Preprod** and save. Copy the **Project ID**. At the root of this repo, copy `.env.example` to `.env.local` and paste your key after `AV_BLOCKFROST_PROJECT_ID=`. Keep the key in `.env.local` on your machine.
-2. From the repository root, run `just frontend` and open http://127.0.0.1:4173. Use Node.js 24, Aiken 1.1.24 and `just`. On Windows, run it in Git Bash.
+2. From the repository root, run `just frontend`. Open [the home page](http://127.0.0.1:4173) and choose **Open the garden**. Use Node.js 24, Aiken 1.1.24 and `just`. On Windows, run the command in Git Bash.
 3. Switch Lace to **Preprod**, load test ADA from the Cardano testnet faucet and connect. Use a funded wallet with at least two separate ADA-only outputs so one can cover collateral. Start with at least 20 tADA to cover the demo, fees and the reference script output.
 4. For a quick demo, plant a **Permanent** pot with **5 tADA** toward a **10 tADA** goal. Once it confirms, **Harvest** should be disabled. Water it with **5 tADA** and wait for confirmation. Harvest returns all **10 tADA** to the wallet that planted it. Each action asks for a wallet signature.
 
@@ -25,17 +25,19 @@ The browser keeps the pot names and codes. Use **Copy code** to back up a pot. O
 
 Once you connect, AeroVault remembers your wallet on this browser. It restores an authorized connection through Lace, which handles unlocking and signing. Harvested plants move to **Harvested**, where you can see the recovered amount and transaction.
 
-### Tests and Preprod
+### Tests
 
 - `just build` compiles the Aiken validators and bundles the blueprint for MeshJS.
 - `just test` runs Aiken tests, MeshJS tests and the Yaci DevKit integration. The Garden tests cover seed and owner authorization, growth with another wallet, early withdrawal, and the owner receiving the full balance. The GitHub Actions workflow requires the Yaci integration on Linux.
-- Planting publishes the applied validator as a reference script in an owner-controlled output. Every pot has its own script address and policy ID. After the first planting confirms, copy them from **Contract information** and copy the transaction hash from **View transaction**.
+### Preprod deployment
+
+Planting publishes the applied validator as a reference script in an owner-controlled output. Each pot has its own script address and marker policy ID. The three values below identify the same example pot on Preprod.
 
 | Example Preprod pot | Verified value |
 | --- | --- |
-| Script address | Pending signed Preprod transaction |
-| Policy ID | Pending signed Preprod transaction |
-| Plant and reference script transaction | Pending signed Preprod transaction |
+| Script address | `addr_test1wzu23kn3mlvj2ljpw6tzqlucd2m8pkmny98c3v5emmxzaec9n3umr` |
+| Policy ID | `b8a8da71dfd9257e417696207f986ab670db73214f88b299decc2ee7` |
+| Planting and reference script transaction | [View on Cardanoscan](https://preprod.cardanoscan.io/transaction/fb5cabc9a1172b164f1c86b14538b6ea1f9aaaa83adcbfee31e2a788f95bc010) |
 
 The validator uses the authorization predicate from **ContractsLibrary for Aiken v0.2.0**. The repository builds on the `cardano-init` scaffold and its Gift Card sample. AeroVault’s interface, illustration and pot logic were made for this version. See [the protocol spec](spec/aerogarden.md) for the inputs, outputs and rules.
 
@@ -45,7 +47,7 @@ The business model would sell optional garden looks. Deposits fund the savings g
 
 Hecho por **Nahuel Troncoso** como participación individual en el Cardano DevX Hackathon.
 
-AeroVault convierte metas de ahorro en un jardín Frutiger Aero. Plantás con ADA de prueba en Cardano Preprod, regás con otro aporte y cosechás cuando querés cerrar la maceta. La planta crece con el saldo confirmado en la red.
+AeroVault convierte metas de ahorro en un jardín Frutiger Aero. Plantás con ADA de prueba en Cardano Preprod, regás con otro aporte y cosechás para retirar el saldo según las reglas de la maceta. La planta crece con el saldo confirmado en la red.
 
 | Maceta | Aportes y retiros |
 | --- | --- |
@@ -56,7 +58,7 @@ AeroVault convierte metas de ahorro en un jardín Frutiger Aero. Plantás con AD
 ### Cómo probarlo
 
 1. Iniciá sesión en [Blockfrost](https://blockfrost.io/), elegí **Add project**, seleccioná **Cardano Preprod** y guardá. Copiá el **Project ID**. En la raíz del repo, copiá `.env.example` a `.env.local` y pegá la clave después de `AV_BLOCKFROST_PROJECT_ID=`. Guardá la clave en tu copia local de `.env.local`.
-2. Desde la raíz del repo, ejecutá `just frontend` y abrí http://127.0.0.1:4173. Usá Node.js 24, Aiken 1.1.24 y `just`. En Windows, corré el comando desde Git Bash.
+2. Desde la raíz del repo, ejecutá `just frontend`. Abrí [la portada](http://127.0.0.1:4173) y elegí **Entrar al jardín**. Usá Node.js 24, Aiken 1.1.24 y `just`. En Windows, corré el comando desde Git Bash.
 3. Cambiá Lace a **Preprod**, pedí tADA en el faucet de Cardano y conectá la billetera. Prepará al menos dos salidas separadas con solo ADA de prueba, así una puede quedar como garantía. Para la demo, empezá con al menos 20 tADA para cubrir los aportes, las comisiones y la salida con el script de referencia.
 4. Plantá una maceta **Permanente** con **5 tADA** y una meta de **10 tADA**. Cuando confirme, **Cosechar** tiene que aparecer deshabilitado. Regá con otros **5 tADA**, esperá la confirmación y cosechá para devolver los **10 tADA** a la billetera que plantó. Cada operación se firma desde Lace.
 
@@ -68,7 +70,7 @@ Una vez que conectás, AeroVault recuerda tu billetera en este navegador. Si Lac
 
 - `just build` compila los validadores de Aiken y prepara el blueprint para MeshJS.
 - `just test` corre las pruebas de Aiken, MeshJS y la integración con Yaci DevKit. Las pruebas del jardín cubren la firma de quien planta, el aporte desde otra billetera, el retiro antes de la meta y que se devuelva el saldo completo a quien plantó. GitHub Actions exige que corra la integración en Linux.
-- Al plantar se publica el script de referencia en una salida controlada por quien plantó. Cada maceta tiene su propia dirección de script y su propio policy ID. Cuando confirme la primera, copiá esos datos de **Datos del contrato** y el hash desde **Ver transacción** para completar la tabla de Preprod de arriba.
+- Al plantar se publica el script de referencia en una salida controlada por quien plantó. La [tabla de despliegue en Preprod](#preprod-deployment) reúne la dirección del script, el policy ID y la transacción de la maceta de ejemplo.
 
 El contrato usa la autorización de **ContractsLibrary para Aiken v0.2.0**. El proyecto parte del scaffold de `cardano-init` y conserva el ejemplo Gift Card. La interfaz, la ilustración y la lógica de macetas se hicieron para esta versión. Los detalles del contrato están en [la especificación](spec/aerogarden.md).
 
