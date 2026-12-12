@@ -12,11 +12,11 @@ const gardenAudio = (() => {
   let context;
   let output;
 
-  try { enabled = localStorage.getItem(preference) !== "off"; } catch {}
+  try { enabled = localStorage.getItem(preference) !== "off"; } catch { }
 
   function toggle() {
     enabled = !enabled;
-    try { localStorage.setItem(preference, enabled ? "on" : "off"); } catch {}
+    try { localStorage.setItem(preference, enabled ? "on" : "off"); } catch { }
     if (output) output.gain.setTargetAtTime(enabled ? .14 : 0, context.currentTime, .015);
     if (enabled) void play("select");
   }
