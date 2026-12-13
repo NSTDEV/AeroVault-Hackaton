@@ -37,6 +37,7 @@ const images = {
   "assets/backgrounds/garden.webp": "image/webp",
   "assets/backgrounds/garden-soft.webp": "image/webp",
   "assets/icons/garden-icons.webp": "image/webp",
+  "assets/icons/favicon.ico": "image/x-icon",
   "assets/plants/plant-growth.webp": "image/webp",
   "assets/plants/plant-sunflower.webp": "image/webp",
   "assets/plants/plant-lavender.webp": "image/webp",
