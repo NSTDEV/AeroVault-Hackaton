@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { readFile } from "node:fs/promises";
+import { posix } from "node:path";
 import { BlockfrostProvider, toMeshUtxo } from "@meshsdk/core";
 import { addVKeyWitnessSetToTransaction, deserializeValue } from "@meshsdk/core-cst";
 import { fetchSpendableWalletInputs } from "./wallet-inputs.js";
@@ -13,24 +14,41 @@ import {
 
 const projectId = (process.env.AV_BLOCKFROST_PROJECT_ID ?? "").trim();
 const provider = /^preprod[a-z0-9]+$/i.test(projectId) ? new BlockfrostProvider(projectId) : null;
-const port = Number(process.env.AV_PORT || 4173);
+const renderUrl = process.env.RENDER_EXTERNAL_URL?.trim();
+const publicOrigin = renderUrl ? new URL(renderUrl).origin : undefined;
+const host = publicOrigin ? "0.0.0.0" : "127.0.0.1";
+const port = Number((publicOrigin ? process.env.PORT : process.env.AV_PORT) || 4173);
 const site = new URL("../../frontend/", import.meta.url);
-const files = new Map([
+const javascript = "text/javascript; charset=utf-8";
+const files = new Map<string, [string, string]>([
   ["/", ["landing.html", "text/html; charset=utf-8"]],
   ["/garden", ["index.html", "text/html; charset=utf-8"]],
   ["/landing.css", ["landing.css", "text/css; charset=utf-8"]],
-  ["/landing.js", ["landing.js", "text/javascript; charset=utf-8"]],
+  ["/landing.js", ["landing.js", javascript]],
   ["/style.css", ["style.css", "text/css; charset=utf-8"]],
-  ["/app.js", ["app.js", "text/javascript; charset=utf-8"]],
-  ["/sounds.js", ["sounds.js", "text/javascript; charset=utf-8"]],
-  ["/garden.webp", ["garden.webp", "image/webp"]],
-  ["/garden-icons.webp", ["garden-icons.webp", "image/webp"]],
-  ["/plant-growth.webp", ["plant-growth.webp", "image/webp"]],
-  ["/plant-sunflower.webp", ["plant-sunflower.webp", "image/webp"]],
-  ["/plant-lavender.webp", ["plant-lavender.webp", "image/webp"]],
-  ["/cursor-aero.png", ["cursor-aero.png", "image/png"]],
-  ["/cursor-activo.png", ["cursor-activo.png", "image/png"]],
+  ["/app.js", ["app.js", javascript]],
+  ["/sounds.js", ["sounds.js", javascript]],
+  ["/scroll.js", ["scroll.js", javascript]],
+  ["/i18n/index.js", ["i18n/index.js", javascript]],
+  ["/i18n/es.js", ["i18n/es.js", javascript]],
+  ["/i18n/en.js", ["i18n/en.js", javascript]],
 ]);
+const images = {
+  "assets/backgrounds/garden.webp": "image/webp",
+  "assets/backgrounds/garden-soft.webp": "image/webp",
+  "assets/icons/garden-icons.webp": "image/webp",
+  "assets/plants/plant-growth.webp": "image/webp",
+  "assets/plants/plant-sunflower.webp": "image/webp",
+  "assets/plants/plant-lavender.webp": "image/webp",
+  "assets/cursors/cursor-aero.png": "image/png",
+  "assets/cursors/cursor-activo.png": "image/png",
+};
+
+for (const [file, type] of Object.entries(images)) {
+  files.set(`/${file}`, [file, type]);
+  files.set(`/${posix.basename(file)}`, [file, type]);
+}
+
 type Pending = { tx: string; expires: number; busy: boolean };
 const pending = new Map<string, Pending>();
 const isHex = (value: unknown): value is string =>
@@ -90,8 +108,9 @@ async function route(req: IncomingMessage, res: ServerResponse) {
   }
   if (req.method === "GET" && path === "/api/config") return json(res, { ready: Boolean(provider) });
   if (req.method !== "POST" || !path.startsWith("/api/")) return json(res, { error: "Not found." }, 404);
-  if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) {
-    return json(res, { error: "Open AeroVault locally." }, 403);
+  const origin = publicOrigin ?? `http://${req.headers.host}`;
+  if (req.headers.origin && req.headers.origin !== origin) {
+    return json(res, { error: "Open AeroVault at its own URL." }, 403);
   }
   const data = await body(req);
 
@@ -106,7 +125,7 @@ async function route(req: IncomingMessage, res: ServerResponse) {
     }
   }
 
-  if (!provider) return json(res, { error: "Set AV_BLOCKFROST_PROJECT_ID in .env.local." }, 503);
+  if (!provider) return json(res, { error: "Set a Preprod key in AV_BLOCKFROST_PROJECT_ID." }, 503);
 
   if (path === "/api/state") {
     const pot = potFor(readPot(data.pot));
@@ -209,4 +228,4 @@ createServer((req, res) => {
     if (!res.headersSent) json(res, { error: redacted }, 400);
     else res.end();
   });
-}).listen(port, "127.0.0.1", () => console.log(`AeroVault · http://127.0.0.1:${port}`));
+}).listen(port, host, () => console.log(`AeroVault · ${publicOrigin ?? `http://${host}:${port}`}`));

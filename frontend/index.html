@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-AR">
+<html lang="es-AR" class="section-scroll">
 
 <head>
   <meta charset="utf-8">
@@ -7,9 +7,8 @@
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#9ceefe">
   <title>AeroVault</title>
-  <link rel="stylesheet" href="/style.css?v=backup">
-  <script src="/sounds.js" defer></script>
-  <script src="/app.js?v=backup" defer></script>
+  <link rel="stylesheet" href="/style.css?v=heading">
+  <script type="module" src="/app.js?v=panels"></script>
 </head>
 
 <body>
@@ -17,133 +16,142 @@
     <span class="foliage foliage-left"></span>
     <span class="foliage foliage-right"></span>
   </div>
-  <header class="bar shell">
-    <a class="brand" href="/" aria-label="AeroVault"><span class="brand-drop" aria-hidden="true"></span>AeroVault</a>
-    <span class="network">Cardano Preprod</span>
-    <output id="wallet-balance" class="wallet-balance" hidden></output>
-    <div class="toolbar">
-      <label class="language"><span class="garden-icon icon-globe" aria-hidden="true"></span>
-        <select id="language" aria-label="Idioma">
-          <option value="es">ES</option>
-          <option value="en">EN</option>
-        </select>
-      </label>
-      <label class="sr-only" for="wallet" data-t="wallet">Billetera</label>
-      <select id="wallet" hidden></select>
-      <button id="sound" class="glass-button sound" type="button" aria-label="Sonidos" aria-pressed="true">
-        <span class="garden-icon icon-sound" aria-hidden="true"></span>
-      </button>
-      <button id="connect" class="glass-button" type="button" data-t="connect">Conectar Lace</button>
-      <button id="disconnect" class="glass-button" type="button" data-t="disconnect" hidden>Desconectar</button>
+  <main>
+    <div class="scroll-section scroll-intro">
+      <header role="banner">
+        <div class="bar shell">
+          <a class="brand" href="/" aria-label="AeroVault"><span class="brand-drop" aria-hidden="true"></span>AeroVault</a>
+          <span class="network">Cardano Preprod</span>
+          <output id="wallet-balance" class="wallet-balance" hidden></output>
+          <div class="toolbar">
+            <label class="language"><span class="garden-icon icon-globe" aria-hidden="true"></span>
+              <select id="language" aria-label="Idioma">
+                <option value="es">ES</option>
+                <option value="en">EN</option>
+              </select>
+            </label>
+            <label class="sr-only" for="wallet" data-t="wallet">Billetera</label>
+            <select id="wallet" hidden></select>
+            <button id="sound" class="glass-button sound" type="button" aria-label="Sonidos" aria-pressed="true">
+              <span class="garden-icon icon-sound" aria-hidden="true"></span>
+            </button>
+            <button id="connect" class="glass-button" type="button" data-t="connect">Conectar Lace</button>
+            <button id="disconnect" class="glass-button" type="button" data-t="disconnect" hidden>Desconectar</button>
+          </div>
+        </div>
+        <section class="hero shell">
+          <h1 class="scroll-heading"><span data-scroll-reveal data-t="title">Mi jardín</span></h1>
+          <p data-t="tagline">Plantá una meta de ahorro y mirá cómo crece con cada aporte.</p>
+          <div class="operation-status">
+            <p id="status" class="status" role="status"></p>
+            <div id="signing-actions" class="signing-actions" hidden>
+              <button id="retry-signature" class="primary" type="button" data-t="retrySignature" hidden>Reintentar
+                firma</button>
+              <button id="cancel-transaction" class="glass-button" type="button"
+                data-t="cancelTransaction">Cancelar</button>
+            </div>
+          </div>
+          <p id="provider-status" class="status"></p>
+          <a id="transaction" target="_blank" rel="noopener noreferrer" hidden data-t="explorer">Ver transacción</a>
+        </section>
+      </header>
+
+      <section class="glass nursery shell" aria-labelledby="start-title">
+        <div class="section-head" data-scroll-reveal>
+          <h2 id="start-title" data-t="plant">Plantar una meta</h2>
+        </div>
+        <div class="choices" id="choices" role="group" aria-label="Tipos de maceta">
+          <button type="button" class="choice" data-kind="permanent" aria-pressed="true">
+            <span class="garden-icon icon-permanent" aria-hidden="true"></span>
+            <span><strong data-t="permanent">Permanente</strong><small data-t="permanentDesc">Retirás al llegar a la
+                meta.</small></span>
+          </button>
+          <button type="button" class="choice" data-kind="nursery" aria-pressed="false">
+            <span class="garden-icon icon-nursery" aria-hidden="true"></span>
+            <span><strong data-t="nursery">Semillero</strong><small data-t="nurseryDesc">Retirás cuando lo
+                necesites.</small></span>
+          </button>
+          <button type="button" class="choice" data-kind="shared" aria-pressed="false">
+            <span class="garden-icon icon-shared" aria-hidden="true"></span>
+            <span><strong data-t="shared">Compartida</strong><small data-t="sharedDesc">Invitás a aportar. Retirás al
+                alcanzar la meta.</small></span>
+          </button>
+        </div>
+
+        <fieldset class="plant-picker">
+          <legend data-t="plantStyle">Estilo de planta</legend>
+          <div class="plant-options" id="plant-options">
+            <label><input type="radio" name="plant-style" value="lagoon" checked>
+              <span class="plant-swatch" data-plant-style="lagoon" aria-hidden="true"></span>
+              <span data-t="lagoon">Laguna · Margarita</span>
+            </label>
+            <label><input type="radio" name="plant-style" value="sunrise">
+              <span class="plant-swatch" data-plant-style="sunrise" aria-hidden="true"></span>
+              <span data-t="sunrise">Amanecer · Girasol</span>
+            </label>
+            <label><input type="radio" name="plant-style" value="twilight">
+              <span class="plant-swatch" data-plant-style="twilight" aria-hidden="true"></span>
+              <span data-t="twilight">Atardecer · Lavanda</span>
+            </label>
+          </div>
+          <button id="random-plant" class="glass-button" type="button" aria-pressed="false" data-t="randomPlant">Al
+            azar</button>
+          <span class="mystery-note" id="random-result" role="status" data-t="mysteryReveal" hidden>La especie se revela
+            al confirmarse la plantación.</span>
+        </fieldset>
+
+        <form id="plant-form">
+          <label><span data-t="name">Nombre de la meta</span><input id="pot-name" maxlength="38" required
+              placeholder="Mi primer teclado"></label>
+          <label><span data-t="goal">Meta en tADA</span><input id="goal" type="number" min="2" max="999999" step="0.0001"
+              value="10" required></label>
+          <label><span data-t="deposit">Aporte inicial</span><input id="initial" aria-describedby="plant-funds"
+              type="number" min="2" max="999999" step="0.0001" value="5" required></label>
+          <button id="plant" type="submit" class="primary" disabled data-t="plantButton">Plantar</button>
+        </form>
+        <p id="plant-funds" class="funds-note" hidden></p>
+      </section>
+
     </div>
-  </header>
 
-  <main class="shell">
-    <section class="hero">
-      <h1 data-t="title">Mi jardín</h1>
-      <p data-t="tagline">Plantá una meta de ahorro y mirá cómo crece con cada aporte.</p>
-      <div class="operation-status">
-        <p id="status" class="status" role="status"></p>
-        <div id="signing-actions" class="signing-actions" hidden>
-          <button id="retry-signature" class="primary" type="button" data-t="retrySignature" hidden>Reintentar
-            firma</button>
-          <button id="cancel-transaction" class="glass-button" type="button"
-            data-t="cancelTransaction">Cancelar</button>
+    <div class="shell scroll-section scroll-panel">
+      <section class="glass collection" aria-labelledby="garden-title">
+        <div class="section-head" data-scroll-reveal>
+          <h2 id="garden-title" data-t="pots">Mis macetas</h2>
         </div>
-      </div>
-      <p id="provider-status" class="status"></p>
-      <a id="transaction" target="_blank" rel="noopener noreferrer" hidden data-t="explorer">Ver transacción</a>
-    </section>
+        <p id="empty" class="empty" data-t="empty">Tu primera meta va a aparecer acá.</p>
+        <div id="pots" class="pots"></div>
+      </section>
 
-    <section class="glass nursery" aria-labelledby="start-title">
-      <div class="section-head">
-        <h2 id="start-title" data-t="plant">Plantar una meta</h2>
-      </div>
-      <div class="choices" id="choices" role="group" aria-label="Tipos de maceta">
-        <button type="button" class="choice" data-kind="permanent" aria-pressed="true">
-          <span class="garden-icon icon-permanent" aria-hidden="true"></span>
-          <span><strong data-t="permanent">Permanente</strong><small data-t="permanentDesc">Retirás al llegar a la
-              meta.</small></span>
-        </button>
-        <button type="button" class="choice" data-kind="nursery" aria-pressed="false">
-          <span class="garden-icon icon-nursery" aria-hidden="true"></span>
-          <span><strong data-t="nursery">Semillero</strong><small data-t="nurseryDesc">Retirás cuando lo
-              necesites.</small></span>
-        </button>
-        <button type="button" class="choice" data-kind="shared" aria-pressed="false">
-          <span class="garden-icon icon-shared" aria-hidden="true"></span>
-          <span><strong data-t="shared">Compartida</strong><small data-t="sharedDesc">Invitás a aportar. Retirás al
-              alcanzar la meta.</small></span>
-        </button>
-      </div>
+    </div>
 
-      <fieldset class="plant-picker">
-        <legend data-t="plantStyle">Estilo de planta</legend>
-        <div class="plant-options" id="plant-options">
-          <label><input type="radio" name="plant-style" value="lagoon" checked>
-            <span class="plant-swatch" data-plant-style="lagoon" aria-hidden="true"></span>
-            <span data-t="lagoon">Laguna · Margarita</span>
-          </label>
-          <label><input type="radio" name="plant-style" value="sunrise">
-            <span class="plant-swatch" data-plant-style="sunrise" aria-hidden="true"></span>
-            <span data-t="sunrise">Amanecer · Girasol</span>
-          </label>
-          <label><input type="radio" name="plant-style" value="twilight">
-            <span class="plant-swatch" data-plant-style="twilight" aria-hidden="true"></span>
-            <span data-t="twilight">Atardecer · Lavanda</span>
-          </label>
+    <div class="shell scroll-section scroll-panel scroll-end">
+      <details class="glass archive" data-scroll-reveal>
+        <summary><span data-t="harvestHistory">Cosechadas</span> <span id="harvest-count" class="archive-count">0</span>
+        </summary>
+        <p id="harvest-empty" class="empty" data-t="harvestEmpty">Tus plantas cosechadas aparecen acá.</p>
+        <div id="harvest-pots" class="pots"></div>
+      </details>
+
+      <details class="help" data-scroll-reveal>
+        <summary data-t="openShare">Abrir o recuperar una maceta</summary>
+        <form id="import-form" data-scroll-reveal>
+          <label class="sr-only" for="share-code" data-t="shareCode">Código de maceta</label>
+          <input id="share-code" autocomplete="off" required maxlength="500" placeholder="Pegá el código">
+          <button class="glass-button" type="submit" data-t="add">Agregar</button>
+        </form>
+        <div class="garden-backup">
+          <button id="export-garden" class="glass-button" type="button" data-t="exportGarden">Descargar copia del
+            jardín</button>
+          <button id="import-garden" class="glass-button" type="button" data-t="importGarden">Importar copia</button>
+          <input id="garden-file" type="file" accept=".json,application/json" hidden>
         </div>
-        <button id="random-plant" class="glass-button" type="button" aria-pressed="false" data-t="randomPlant">Al
-          azar</button>
-        <span class="mystery-note" id="random-result" role="status" data-t="mysteryReveal" hidden>La especie se revela
-          al confirmarse la plantación.</span>
-      </fieldset>
-
-      <form id="plant-form">
-        <label><span data-t="name">Nombre de la meta</span><input id="pot-name" maxlength="38" required
-            placeholder="Mi primer teclado"></label>
-        <label><span data-t="goal">Meta en tADA</span><input id="goal" type="number" min="2" max="999999" step="0.0001"
-            value="10" required></label>
-        <label><span data-t="deposit">Aporte inicial</span><input id="initial" aria-describedby="plant-funds"
-            type="number" min="2" max="999999" step="0.0001" value="5" required></label>
-        <button id="plant" type="submit" class="primary" disabled data-t="plantButton">Plantar</button>
-      </form>
-      <p id="plant-funds" class="funds-note" hidden></p>
-    </section>
-
-    <section class="glass collection" aria-labelledby="garden-title">
-      <div class="section-head">
-        <h2 id="garden-title" data-t="pots">Mis macetas</h2>
-      </div>
-      <p id="empty" class="empty" data-t="empty">Tu primera meta va a aparecer acá.</p>
-      <div id="pots" class="pots"></div>
-    </section>
-
-    <details class="glass archive">
-      <summary><span data-t="harvestHistory">Cosechadas</span> <span id="harvest-count" class="archive-count">0</span>
-      </summary>
-      <p id="harvest-empty" class="empty" data-t="harvestEmpty">Tus plantas cosechadas aparecen acá.</p>
-      <div id="harvest-pots" class="pots"></div>
-    </details>
-
-    <details class="help">
-      <summary data-t="openShare">Abrir o recuperar una maceta</summary>
-      <form id="import-form">
-        <label class="sr-only" for="share-code" data-t="shareCode">Código de maceta</label>
-        <input id="share-code" autocomplete="off" required maxlength="500" placeholder="Pegá el código">
-        <button class="glass-button" type="submit" data-t="add">Agregar</button>
-      </form>
-      <div class="garden-backup">
-        <button id="export-garden" class="glass-button" type="button" data-t="exportGarden">Descargar copia del
-          jardín</button>
-        <button id="import-garden" class="glass-button" type="button" data-t="importGarden">Importar copia</button>
-        <input id="garden-file" type="file" accept=".json,application/json" hidden>
-      </div>
-    </details>
+      </details>
+    </div>
   </main>
 
   <template id="pot-template">
-    <article class="pot">
+    <article class="pot" data-scroll-reveal>
       <div class="plant-visual" data-growth="seed" aria-hidden="true">
         <div class="sparkle"></div><span class="sprout"></span><span class="mystery-plant" hidden>?</span>
       </div>
@@ -174,7 +182,7 @@
     </article>
   </template>
   <template id="harvest-template">
-    <article class="pot archive-pot">
+    <article class="pot archive-pot" data-scroll-reveal>
       <div class="plant-visual" data-growth="seed" aria-hidden="true"><span class="sprout"></span></div>
       <div class="pot-content">
         <span class="kind"></span>

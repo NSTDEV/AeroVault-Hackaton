@@ -1,4 +1,4 @@
-const gardenAudio = (() => {
+export const gardenAudio = (() => {
   const Audio = window.AudioContext ?? window.webkitAudioContext;
   const preference = "aerovault-sound";
   const cues = {

@@ -1,34 +1,36 @@
 <!doctype html>
-<html lang="es-AR">
+<html lang="es-AR" class="section-scroll landing-scroll">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#b5f1f5">
   <meta name="description" content="AeroVault convierte tus metas de ahorro en un jardín que crece con cada aporte en Cardano Preprod.">
   <title>AeroVault</title>
-  <link rel="stylesheet" href="/style.css">
-  <link rel="stylesheet" href="/landing.css">
-  <script src="/landing.js" defer></script>
+  <link rel="stylesheet" href="/style.css?v=heading">
+  <link rel="stylesheet" href="/landing.css?v=navbar-stop">
+  <script type="module" src="/landing.js?v=navbar-stop"></script>
 </head>
 <body class="landing">
-  <header class="bar shell">
-    <a class="brand" href="/"><span class="brand-drop" aria-hidden="true"></span>AeroVault</a>
-    <nav class="landing-nav" aria-label="Navegación" data-en-label="Navigation">
-      <a href="#how" data-en="How it works">Cómo funciona</a>
-      <select id="landing-language" aria-label="Idioma" data-en-label="Language">
-        <option value="es">ES</option>
-        <option value="en">EN</option>
-      </select>
-    </nav>
-  </header>
-
-  <main class="shell">
-    <section class="glass landing-hero">
+  <header class="scroll-section scroll-intro">
+    <div class="bar shell">
+      <a class="brand" href="/"><span class="brand-drop" aria-hidden="true"></span>AeroVault</a>
+      <nav class="landing-nav" aria-label="Navegación" data-t-label="navigation">
+        <a class="landing-how" href="#how">
+          <span class="landing-help-icon" aria-hidden="true">?</span>
+          <span class="landing-how-label" data-t="how">Cómo funciona</span>
+        </a>
+        <select id="landing-language" aria-label="Idioma" data-t-label="language">
+          <option value="es">ES</option>
+          <option value="en">EN</option>
+        </select>
+      </nav>
+    </div>
+    <section class="glass landing-hero shell">
       <div class="landing-copy">
         <span class="network">Cardano Preprod</span>
-        <h1><span data-en="Plant a goal.">Plantá una meta.</span> <span data-en="Watch it grow.">Mirala crecer.</span></h1>
-        <p data-en="Turn a savings goal into a plant. Add test ADA with Lace, grow it with each deposit, and harvest your savings.">Convertí una meta de ahorro en una planta. Aportá ADA de prueba con Lace, hacela crecer con cada depósito y cosechá tus ahorros.</p>
-        <a class="primary landing-cta" href="/garden"><span data-en="Open the garden">Entrar al jardín</span><span aria-hidden="true">→</span></a>
+        <h1 class="scroll-heading"><span data-t="title">Plantá una meta.</span> <span data-t="subtitle">Mirala crecer.</span></h1>
+        <p data-t="description">Convertí una meta de ahorro en una planta. Aportá ADA de prueba con Lace, hacela crecer con cada depósito y cosechá tus ahorros.</p>
+        <a class="primary landing-cta" href="/garden"><span data-t="openGarden">Entrar al jardín</span><span aria-hidden="true">→</span></a>
       </div>
       <div class="landing-scene" aria-hidden="true">
         <div class="landing-ripple"></div>
@@ -39,29 +41,33 @@
         </div>
       </div>
     </section>
+  </header>
 
-    <section id="how" class="landing-guide" aria-labelledby="how-title">
-      <h2 id="how-title" data-en="How it works">Cómo funciona</h2>
-      <div class="landing-steps">
-        <article class="landing-step">
-          <span class="garden-icon" aria-hidden="true"></span>
-          <div><h3 data-en="Plant">Plantá</h3><p data-en="Choose a plant, set a goal and make your first deposit with Lace.">Elegí tu planta, fijá un objetivo y hacé el primer aporte con Lace.</p></div>
-        </article>
-        <article class="landing-step">
-          <span class="garden-icon icon-shared" aria-hidden="true"></span>
-          <div><h3 data-en="Water">Regá</h3><p data-en="Add more test ADA. You can invite others to contribute to a shared pot.">Sumá más ADA de prueba. En una maceta compartida podés invitar a otros a aportar.</p></div>
-        </article>
-        <article class="landing-step">
-          <span class="garden-icon icon-nursery" aria-hidden="true"></span>
-          <div><h3 data-en="Harvest">Cosechá</h3><p data-en="Withdraw your savings to Lace whenever your pot type allows it.">Retirá tus ahorros a Lace cuando lo permita tu tipo de maceta.</p></div>
-        </article>
-      </div>
-    </section>
-  </main>
+  <div id="how" class="shell scroll-section scroll-panel">
+    <main>
+      <section class="landing-guide" aria-labelledby="how-title">
+        <h2 id="how-title" data-scroll-reveal data-t="how">Cómo funciona</h2>
+        <div class="landing-steps">
+          <article class="landing-step" data-scroll-reveal>
+            <span class="garden-icon" aria-hidden="true"></span>
+            <div><h3 data-t="plant">Plantá</h3><p data-t="plantDescription">Elegí tu planta, fijá un objetivo y hacé el primer aporte con Lace.</p></div>
+          </article>
+          <article class="landing-step" data-scroll-reveal>
+            <span class="garden-icon icon-shared" aria-hidden="true"></span>
+            <div><h3 data-t="water">Regá</h3><p data-t="waterDescription">Sumá más ADA de prueba. En una maceta compartida podés invitar a otros a aportar.</p></div>
+          </article>
+          <article class="landing-step" data-scroll-reveal>
+            <span class="garden-icon icon-nursery" aria-hidden="true"></span>
+            <div><h3 data-t="harvest">Cosechá</h3><p data-t="harvestDescription">Retirá tus ahorros a Lace cuando lo permita tu tipo de maceta.</p></div>
+          </article>
+        </div>
+      </section>
+    </main>
 
-  <footer class="shell landing-footer">
-    <span data-en="AeroVault · Test ADA on Cardano Preprod">AeroVault · ADA de prueba en Cardano Preprod</span>
-    <a href="https://github.com/NSTDEV/AeroVault-Hackaton" data-en="Source code">Código fuente</a>
-  </footer>
+    <footer class="landing-footer" data-scroll-reveal>
+      <span data-t="footer">AeroVault · ADA de prueba en Cardano Preprod</span>
+      <a href="https://github.com/NSTDEV/AeroVault-Hackaton" data-t="source" target="_blank">Código fuente</a>
+    </footer>
+  </div>
 </body>
 </html>

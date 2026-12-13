@@ -1,22 +1,50 @@
+import { translations, readLanguage, saveLanguage } from "./i18n/index.js";
+import "./scroll.js";
+
 const languagePicker = document.getElementById("landing-language");
-const languageKey = "aerogarden-lang";
-const text = [...document.querySelectorAll("[data-en]")].map((element) => [element, element.textContent]);
-const labels = [...document.querySelectorAll("[data-en-label]")].map((element) => [element, element.getAttribute("aria-label")]);
+const text = document.querySelectorAll("[data-t]");
+const labels = document.querySelectorAll("[data-t-label]");
 
 function updateLanguage(language) {
-  const english = language === "en";
-  document.documentElement.lang = english ? "en" : "es-AR";
-  languagePicker.value = english ? "en" : "es";
-  for (const [element, spanish] of text) {
-    element.textContent = english ? element.dataset.en : spanish;
+  const words = translations[language].landing;
+  document.documentElement.lang = language === "es" ? "es-AR" : "en";
+  languagePicker.value = language;
+  for (const element of text) {
+    element.textContent = words[element.dataset.t];
   }
-  for (const [element, spanish] of labels) {
-    element.setAttribute("aria-label", english ? element.dataset.enLabel : spanish);
+  for (const element of labels) {
+    element.setAttribute("aria-label", words[element.dataset.tLabel]);
   }
 }
 
-try { updateLanguage(localStorage.getItem(languageKey)); } catch {}
+updateLanguage(readLanguage());
 languagePicker.addEventListener("change", () => {
   updateLanguage(languagePicker.value);
-  try { localStorage.setItem(languageKey, languagePicker.value); } catch {}
+  saveLanguage(languagePicker.value);
 });
+
+const navbarStopDistance = 24;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const supportsScrollEnd = "onscrollend" in document;
+let previousScrollY = window.scrollY;
+let approachingNavbar = false;
+let settleTimer;
+
+function settleNavbar() {
+  if (!approachingNavbar) return;
+  approachingNavbar = false;
+  window.scrollTo({ top: 0, behavior: reducedMotion.matches ? "instant" : "smooth" });
+}
+
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  approachingNavbar = y > 0 && y <= navbarStopDistance && y < previousScrollY;
+  previousScrollY = y;
+
+  if (!supportsScrollEnd) {
+    clearTimeout(settleTimer);
+    if (approachingNavbar) settleTimer = setTimeout(settleNavbar, 140);
+  }
+}, { passive: true });
+
+if (supportsScrollEnd) document.addEventListener("scrollend", settleNavbar);
