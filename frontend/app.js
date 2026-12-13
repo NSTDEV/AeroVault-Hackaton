@@ -3,6 +3,31 @@ import { gardenAudio } from "./sounds.js";
 import "./scroll.js";
 
 const $ = (id) => document.getElementById(id);
+const sidePlants = [...document.querySelectorAll(".foliage")];
+const plantHover = matchMedia("(any-hover:hover) and (any-pointer:fine) and (prefers-reduced-motion:no-preference)");
+let hoveredPlant;
+
+function setHoveredPlant(plant) {
+  if (hoveredPlant === plant) return;
+  hoveredPlant?.classList.remove("is-hovered");
+  plant?.classList.add("is-hovered");
+  hoveredPlant = plant;
+}
+
+window.addEventListener("pointermove", ({ pointerType, clientX, clientY }) => {
+  if (pointerType !== "mouse" || !plantHover.matches) {
+    setHoveredPlant();
+    return;
+  }
+  const plant = sidePlants.find((leaf) => {
+    const { left, right, top, bottom } = leaf.getBoundingClientRect();
+    return clientX >= left && clientX < right && clientY >= top && clientY < bottom;
+  });
+  setHoveredPlant(plant);
+}, { passive: true });
+document.documentElement.addEventListener("pointerleave", () => setHoveredPlant());
+window.addEventListener("blur", () => setHoveredPlant());
+
 const methods = ["permanent","nursery","shared"];
 const plantStyles = ["lagoon", "sunrise", "twilight"];
 const plantStyle = (value) => plantStyles.includes(value) ? value : "lagoon";
@@ -67,11 +92,11 @@ function sync() {
   $("connect").disabled = busy;
   $("disconnect").hidden = !wallet;
   $("disconnect").disabled = busy;
-  const balance = $("wallet-balance");
-  balance.hidden = !wallet;
-  balance.textContent = walletBalance === null
-    ? t(balanceMessage)
-    : `${t("available")} · ${ada(walletBalance)} tADA`;
+  $("wallet-balance").hidden = !wallet;
+  $("wallet-balance-label").textContent = t(walletBalance === null ? balanceMessage : "available");
+  const balanceAmount = $("wallet-balance-amount");
+  balanceAmount.hidden = walletBalance === null;
+  balanceAmount.textContent = walletBalance === null ? "" : `${ada(walletBalance)} tADA`;
   updateContribution($("initial"), $("plant"), $("plant-funds"), !!wallet && gardenReady);
   syncSigningActions();
   $("provider-status").textContent = t(providerStatus);

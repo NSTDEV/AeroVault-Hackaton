@@ -51,7 +51,7 @@ export const garden = {
   "water": "Water",
   "harvest": "Harvest",
   "share": "Copy code",
-  "available": "Wallet balance (Preprod)",
+  "available": "Wallet balance",
   "readingBalance": "Checking wallet balance…",
   "walletBalanceUnavailable": "Wallet balance unavailable",
   "contributionFits": "Your balance covers the amount. Spendable funds and the fee are checked when preparing the transaction.",

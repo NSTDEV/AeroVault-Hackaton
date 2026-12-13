@@ -51,7 +51,7 @@ export const garden = {
   "water": "Regar",
   "harvest": "Cosechar",
   "share": "Copiar código",
-  "available": "Saldo de la billetera (Preprod)",
+  "available": "Saldo de la billetera",
   "readingBalance": "Consultando saldo de la billetera…",
   "walletBalanceUnavailable": "Saldo de la billetera sin verificar",
   "contributionFits": "El saldo cubre el importe. Los fondos utilizables y la comisión se comprueban al preparar la transacción.",

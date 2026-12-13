@@ -8,8 +8,8 @@
   <meta name="theme-color" content="#9ceefe">
   <title>AeroVault</title>
   <link rel="icon" href="./assets/icons/favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="stylesheet" href="/style.css?v=heading">
-  <script type="module" src="/app.js?v=panels"></script>
+  <link rel="stylesheet" href="/style.css?v=language-icon">
+  <script type="module" src="/app.js?v=garden-balance"></script>
 </head>
 
 <body>
@@ -20,22 +20,28 @@
   <main>
     <div class="scroll-section scroll-intro">
       <header role="banner">
-        <div class="bar shell">
-          <a class="brand" href="/" aria-label="AeroVault"><span class="brand-drop" aria-hidden="true"></span>AeroVault</a>
-          <span class="network">Cardano Preprod</span>
-          <output id="wallet-balance" class="wallet-balance" hidden></output>
-          <div class="toolbar">
-            <label class="language"><span class="garden-icon icon-globe" aria-hidden="true"></span>
+        <div class="bar garden-bar shell">
+          <a class="brand" href="/" aria-label="AeroVault"><span class="brand-drop"
+              aria-hidden="true"></span>AeroVault</a>
+          <div class="garden-options">
+            <label class="glass-button language-picker">
+              <span class="garden-icon icon-globe" aria-hidden="true"></span>
               <select id="language" aria-label="Idioma">
-                <option value="es">ES</option>
-                <option value="en">EN</option>
+                <option value="es">Español</option>
+                <option value="en">English</option>
               </select>
             </label>
-            <label class="sr-only" for="wallet" data-t="wallet">Billetera</label>
-            <select id="wallet" hidden></select>
             <button id="sound" class="glass-button sound" type="button" aria-label="Sonidos" aria-pressed="true">
               <span class="garden-icon icon-sound" aria-hidden="true"></span>
             </button>
+          </div>
+          <div class="garden-account">
+            <label class="sr-only" for="wallet" data-t="wallet">Billetera</label>
+            <select id="wallet" hidden></select>
+            <output id="wallet-balance" class="wallet-balance" hidden>
+              <span id="wallet-balance-label"></span>
+              <strong id="wallet-balance-amount" hidden></strong>
+            </output>
             <button id="connect" class="glass-button" type="button" data-t="connect">Conectar Lace</button>
             <button id="disconnect" class="glass-button" type="button" data-t="disconnect" hidden>Desconectar</button>
           </div>
@@ -43,6 +49,7 @@
         <section class="hero shell">
           <h1 class="scroll-heading"><span data-scroll-reveal data-t="title">Mi jardín</span></h1>
           <p data-t="tagline">Plantá una meta de ahorro y mirá cómo crece con cada aporte.</p>
+          <span class="network">Cardano Preprod</span>
           <div class="operation-status">
             <p id="status" class="status" role="status"></p>
             <div id="signing-actions" class="signing-actions" hidden>
@@ -104,8 +111,8 @@
         <form id="plant-form">
           <label><span data-t="name">Nombre de la meta</span><input id="pot-name" maxlength="38" required
               placeholder="Mi primer teclado"></label>
-          <label><span data-t="goal">Meta en tADA</span><input id="goal" type="number" min="2" max="999999" step="0.0001"
-              value="10" required></label>
+          <label><span data-t="goal">Meta en tADA</span><input id="goal" type="number" min="2" max="999999"
+              step="0.0001" value="10" required></label>
           <label><span data-t="deposit">Aporte inicial</span><input id="initial" aria-describedby="plant-funds"
               type="number" min="2" max="999999" step="0.0001" value="5" required></label>
           <button id="plant" type="submit" class="primary" disabled data-t="plantButton">Plantar</button>

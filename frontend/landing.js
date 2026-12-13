@@ -1,7 +1,10 @@
 import { translations, readLanguage, saveLanguage } from "./i18n/index.js";
+import { gardenAudio } from "./sounds.js";
 import "./scroll.js";
 
 const languagePicker = document.getElementById("landing-language");
+const soundButton = document.getElementById("landing-sound");
+const gardenLink = document.querySelector(".landing-cta");
 const text = document.querySelectorAll("[data-t]");
 const labels = document.querySelectorAll("[data-t-label]");
 
@@ -15,12 +18,36 @@ function updateLanguage(language) {
   for (const element of labels) {
     element.setAttribute("aria-label", words[element.dataset.tLabel]);
   }
+  const soundLabel = translations[language].garden.sound;
+  soundButton.setAttribute("aria-label", soundLabel);
+  soundButton.title = soundLabel;
 }
+
+function updateSoundButton() {
+  soundButton.setAttribute("aria-pressed", String(gardenAudio.enabled));
+}
+
+soundButton.hidden = !gardenAudio.available;
+updateSoundButton();
+soundButton.addEventListener("click", () => {
+  gardenAudio.toggle();
+  updateSoundButton();
+});
 
 updateLanguage(readLanguage());
 languagePicker.addEventListener("change", () => {
   updateLanguage(languagePicker.value);
   saveLanguage(languagePicker.value);
+  void gardenAudio.play("select");
+});
+document.querySelector(".landing-how").addEventListener("click", () => void gardenAudio.play("select"));
+gardenLink.addEventListener("click", (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey
+    || !gardenAudio.available || !gardenAudio.enabled) return;
+  event.preventDefault();
+  void gardenAudio.play("select");
+  // Give the short cue time to play before leaving the page.
+  window.setTimeout(() => window.location.assign(gardenLink.href), 120);
 });
 
 const navbarStopDistance = 24;

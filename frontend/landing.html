@@ -9,9 +9,9 @@
     content="AeroVault convierte tus metas de ahorro en un jardín que crece con cada aporte en Cardano Preprod.">
   <title>AeroVault</title>
   <link rel="icon" href="./assets/icons/favicon.ico" sizes="16x16 32x32 48x48">
-  <link rel="stylesheet" href="/style.css?v=heading">
-  <link rel="stylesheet" href="/landing.css?v=navbar-stop">
-  <script type="module" src="/landing.js?v=navbar-stop"></script>
+  <link rel="stylesheet" href="/style.css?v=language-icon">
+  <link rel="stylesheet" href="/landing.css?v=language-icon">
+  <script type="module" src="/landing.js?v=landing-sound"></script>
 </head>
 
 <body class="landing">
@@ -23,10 +23,16 @@
           <span class="landing-help-icon" aria-hidden="true">?</span>
           <span class="landing-how-label" data-t="how">Cómo funciona</span>
         </a>
-        <select id="landing-language" aria-label="Idioma" data-t-label="language">
-          <option value="es">ES</option>
-          <option value="en">EN</option>
-        </select>
+        <label class="glass-button language-picker">
+          <span class="garden-icon icon-globe" aria-hidden="true"></span>
+          <select id="landing-language" aria-label="Idioma" data-t-label="language">
+            <option value="es">Español</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <button id="landing-sound" class="glass-button sound" type="button" aria-label="Sonidos" aria-pressed="false" hidden>
+          <span class="garden-icon icon-sound" aria-hidden="true"></span>
+        </button>
       </nav>
     </div>
     <section class="glass landing-hero shell">
